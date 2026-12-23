@@ -27,7 +27,7 @@ const uint8_t DATA_EXPECT = 0x19; // Valor esperado do mestre para acender o led
 
 void setup() {
   Serial.begin(115200);
-  pinMode(MOSI, INPUT);   / / Entrada para receber a saida do mestre
+  pinMode(MOSI, INPUT);   // Entrada para receber a saida do mestre
   pinMode(SCK, INPUT);      // Clock do mestre
   pinMode(SS, INPUT);       // Slave Select saida do mestre
   pinMode(MISO, OUTPUT);    // Saida  do escravo para entrada no mestre

@@ -22,7 +22,7 @@
 // PWM com LEDC definições
 #define LEDC_CHANNEL_0     0          // Número do canal LEDC
 #define LEDC_TIMER_BITS    8          // Resolução do temporizador LEDC
-#define PWM_MAX_VALUE      4095        // Valor máximo do PWM - 2^8 - 1
+#define PWM_MAX_VALUE      255        // Valor máximo do PWM - 2^8 - 1
 #define LEDC_BASE_FREQ     5000       // Frequência base do PWM
 
 int brightness = 0;    // Variável para armazenar o brilho do LED

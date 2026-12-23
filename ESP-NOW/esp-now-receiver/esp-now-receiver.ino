@@ -23,12 +23,13 @@
 const int ledVerdePin = LED_VERDE;
 
 // Função de callback para receber dados
-void esp_now_recv_callback(const uint8_t * mac, const uint8_t *incomingData, int len)
+// (pacote esp32 3.x: o MAC de quem enviou fica em info->src_addr)
+void esp_now_recv_callback(const esp_now_recv_info_t *info, const uint8_t *incomingData, int len)
 {
   //imprime mensagem recebida
   Serial.print("Mensagem recebida de: ");
   for (int i = 0; i < 6; i++) {
-    Serial.print(mac[i], HEX);
+    Serial.print(info->src_addr[i], HEX);
     if (i < 5) Serial.print(":");
   }
   Serial.print(" | Dados: ");

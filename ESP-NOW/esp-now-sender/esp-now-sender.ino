@@ -41,7 +41,12 @@ uint8_t ledStatus = false;
 esp_now_peer_info_t peerInfo;      //Estrutura de configuração do receptor
 
 // função de callback no envio
+// (o primeiro parâmetro mudou no ESP-IDF 5.5, usado a partir do pacote esp32 3.3)
+#if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(5, 5, 0)
+void esp_now_send_callback(const wifi_tx_info_t *info, esp_now_send_status_t status) {
+#else
 void esp_now_send_callback(const uint8_t *mac_addr, esp_now_send_status_t status) {
+#endif
   //Exibe o status do envio
   Serial.print("Status do ultimo pacote enviado: ");
   Serial.println(status == ESP_NOW_SEND_SUCCESS ? "Enviado com Sucesso" : "Falha no envio");
@@ -94,7 +99,7 @@ void loop()
 
         String msg = String(ledStatus);                           // Cria uma string com o estado do LED
         
-        esp_err_t result = esp_now_send(broadcastAddress, (uint8_t *)msg.c_str(), msg.length()); // Envia a mensagem via ESP-NOW
+        esp_err_t result = esp_now_send(receiverAddress, (uint8_t *)msg.c_str(), msg.length() + 1); // Envia a mensagem com o terminador da string
         Serial.print("Enviando dados: ");                         // Exibe uma mensagem
         Serial.println(ledStatus); // Exibe o estado do LED
       }
