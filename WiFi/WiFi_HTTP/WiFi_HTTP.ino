@@ -26,13 +26,13 @@ const int WIFI_DISCONNECTED = 33;  // WIFI_DISCONNECTED LED
 #include <Arduino_JSON.h>
 
 // credenciais da rede WiFi
-const char* ssid     = "Franzininho";
-const char* password = "88891711";
+const char* ssid     = "NOME_DA_REDE";
+const char* password = "SENHA_DA_REDE";
 const char* hostname = "FranzininhoLAB01";    // Nome do Hostname
 enum WiFiStatus { DISCONNECTED, CONNECTED }; // Enumeração para os status da conexão WiFi
 
 //openweathermap.org API key
-String openWeatherMapApiKey = "2631b64b1f9374c56bd15a3c87c19574"; //troque pela sua chave de API
+String openWeatherMapApiKey = "SUA_API_KEY"; //troque pela sua chave de API
 
 //Informe a cidade e o código do país que queira obter os dados
 String city = "Campinas";

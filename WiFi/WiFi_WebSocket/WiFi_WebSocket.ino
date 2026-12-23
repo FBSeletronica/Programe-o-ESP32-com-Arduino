@@ -40,8 +40,8 @@ const byte LED = LED_VERMELHO;      // Pino do LED
 #include <ESPAsyncWebServer.h>
 
 // Definição das credenciais WiFi
-const char* ssid     = "Franzininho";
-const char* password = "88891711";
+const char* ssid     = "NOME_DA_REDE";
+const char* password = "SENHA_DA_REDE";
 
 // Criação do servidor web e WebSocket
 AsyncWebServer server(80);

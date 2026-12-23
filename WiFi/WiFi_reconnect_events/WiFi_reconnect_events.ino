@@ -23,8 +23,8 @@ const int WIFI_DISCONNECTED = LED_VERMELHO;  // WIFI_DISCONNECTED LED
 
 #include <WiFi.h>
  
-const char* ssid = "Franzininho";             // Nome da rede WiFi
-const char* password = "88891711";            // Senha do WiFi
+const char* ssid = "NOME_DA_REDE";             // Nome da rede WiFi
+const char* password = "SENHA_DA_REDE";            // Senha do WiFi
 
 const char* hostname = "FranzininhoLAB01";    // Nome do Hostname
 

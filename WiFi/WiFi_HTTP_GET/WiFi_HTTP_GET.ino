@@ -25,13 +25,13 @@ const int WIFI_DISCONNECTED = 33;  // WIFI_DISCONNECTED LED
 #include <HTTPClient.h>
 
 // credenciais da rede WiFi
-const char* ssid     = "Franzininho";
-const char* password = "88891711";
+const char* ssid     = "NOME_DA_REDE";
+const char* password = "SENHA_DA_REDE";
 const char* hostname = "FranzininhoLAB01";    // Nome do Hostname
 enum WiFiStatus { DISCONNECTED, CONNECTED }; // Enumeração para os status da conexão WiFi
 
 // credenciais do ThingSpeak
-String serverName = "http://api.thingspeak.com/update?api_key=XHF3QTMI01HM41R6";  // URL do ThingSpeak. 
+String serverName = "http://api.thingspeak.com/update?api_key=SUA_WRITE_API_KEY";  // URL do ThingSpeak. 
                                                                                   //Troque a api key pela sua
 
 //variáveis para controle do tempo

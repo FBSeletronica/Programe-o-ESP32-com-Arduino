@@ -22,8 +22,8 @@ const int BUTTON_DISCONNECT = BOTAO_6;    // Pino do Botão de Conexão
 
 #include <WiFi.h>
 
-const char* ssid = "Franzininho";   // SSID da rede WiFi
-const char* password = "88891711";  // Senha da rede WiFi
+const char* ssid = "NOME_DA_REDE";   // SSID da rede WiFi
+const char* password = "SENHA_DA_REDE";  // Senha da rede WiFi
 
 enum WiFiStatus { DISCONNECTED, CONNECTED }; // Enumeração para os status da conexão WiFi
 

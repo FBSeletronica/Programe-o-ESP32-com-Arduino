@@ -30,7 +30,7 @@ boolean statusLED = LOW;           // Status do LED  (LOW = Desligado / HIGH = L
 
 //Credenciais de rede WiFi
 const char* ssid     = "FranzininhoAP";
-const char* password = "88891711";
+const char* password = "troque-esta-senha";
 const char* hostname = "FranzininhoLAB01";    // Nome do Hostname
 enum WiFiStatus { DISCONNECTED, CONNECTED }; // Enumeração para os status da conexão WiFi
 
