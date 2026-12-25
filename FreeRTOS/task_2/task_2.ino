@@ -23,8 +23,8 @@
 #define LED LED_VERMELHO
 
 /* Variáveis para armazenamento do handle das tasks*/
-TaskHandle_t taks1Handle = NULL;
-TaskHandle_t taks2Handle = NULL;
+TaskHandle_t task1Handle = NULL;
+TaskHandle_t task2Handle = NULL;
 
 /*protítipos das Tasks*/
 void vTask1(void *pvParameters);    
@@ -34,8 +34,8 @@ void vTask2(void *pvParameters);
 void setup() {
   Serial.begin(9600); //configura comunicação serial com baudrate de 9600
   /*criação das tasks*/
-  xTaskCreate(vTask1,"TASK1",configMINIMAL_STACK_SIZE,NULL,1,&taks1Handle);
-  xTaskCreate(vTask2,"TASK2",configMINIMAL_STACK_SIZE+1024,NULL,2,&taks1Handle);
+  xTaskCreate(vTask1,"TASK1",configMINIMAL_STACK_SIZE,NULL,1,&task1Handle);
+  xTaskCreate(vTask2,"TASK2",configMINIMAL_STACK_SIZE+1024,NULL,2,&task2Handle);
 }
 
 /*função loop*/

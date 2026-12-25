@@ -102,6 +102,7 @@ const unsigned char franzininho_logo_128x64 [] PROGMEM = {
 };
 
 void setup() {
+  Serial.begin(115200);
   // Inicialize a comunicação I2C
   Wire.begin();
 

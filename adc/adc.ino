@@ -6,6 +6,8 @@
  * Data: 21/09/2023
 */
 
+#define ADC_PIN 1   // LDR da Franzininho WiFi LAB01 (ESP32-S2). No ESP32, use por exemplo o GPIO 32
+
 void setup() {
   
   Serial.begin(115200);   // inicia a serial para impressao dos valores lidos
@@ -17,8 +19,8 @@ void setup() {
 
 void loop() {
 
-  int analogValue = analogRead(32);  // le o valor do ADC da porta 1
-  int analogVolts = analogReadMilliVolts(32);
+  int analogValue = analogRead(ADC_PIN);  // le o valor do ADC no pino ADC_PIN
+  int analogVolts = analogReadMilliVolts(ADC_PIN);
   
   Serial.printf("ADC analog value = %d\n",analogValue);           // imprime o valor lido no monitor serial
   Serial.printf("ADC millivolts value = %d\n",analogVolts);

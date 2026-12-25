@@ -22,12 +22,16 @@ const char* password = "xxxxxxxxxxxxxxxxxx";                       // Senha da r
 const char* mqtt_server = "mqtt.eclipseprojects.io";              // Endereço do Broker MQTT - Se desejar utilizar outro, substitua este pelo endereço do seu broker
 WiFiClient espClient;                                             // Cria um cliente Wi-Fi
 PubSubClient client(espClient);                                   // Cria um cliente MQTT
+SemaphoreHandle_t mqttMutex;    // A PubSubClient não pode ser usada por duas tasks ao mesmo tempo
+
+// Broker público: troque pelo seu nome para não misturar seus dados com os de outras pessoas
+#define TOPICO_BASE "esp32/SEU_NOME"
 
 // Definição dos Tópicos MQTT
-const char* topic_temp = "esp32/sensor/temperatura";              // Tópico para publicação da temperatura - Substitua pelo tópico desejado se necessário
-const char* topic_umid = "esp32/sensor/umidade";                  // Tópico para publicação da umidade - Substitua pelo tópico desejado se necessário
-const char* topic_led_azul = "esp32/led/azul";                    // Tópico para controle do LED Azul - Substitua pelo tópico desejado se necessário
-const char* topic_led_amarelo = "esp32/led/amarelo";              // Tópico para controle do LED Amarelo - Substitua pelo tópico desejado se necessário
+const char* topic_temp = TOPICO_BASE "/sensor/temperatura";              // Tópico para publicação da temperatura - Substitua pelo tópico desejado se necessário
+const char* topic_umid = TOPICO_BASE "/sensor/umidade";                  // Tópico para publicação da umidade - Substitua pelo tópico desejado se necessário
+const char* topic_led_azul = TOPICO_BASE "/led/azul";                    // Tópico para controle do LED Azul - Substitua pelo tópico desejado se necessário
+const char* topic_led_amarelo = TOPICO_BASE "/led/amarelo";              // Tópico para controle do LED Amarelo - Substitua pelo tópico desejado se necessário
 
 // Configuração do sensor DHT11
 #define DHTPIN 15                                                 // Pino de dados do sensor DHT11
@@ -61,10 +65,13 @@ void setupWiFi()
 // Função de reconexão ao Broker MQTT
 void connectMQTT() 
 {
+  // O ID precisa ser único no broker: dois clientes com o mesmo ID derrubam um ao outro
+  String clientId = "ESP32-" + String((uint32_t)(ESP.getEfuseMac() >> 16), HEX);
+
   while (!client.connected())                       // Enquanto o cliente não estiver conectado ao Broker MQTT
   {
     Serial.println("Conectando ao MQTT...");        // Imprime a mensagem no monitor serial
-    if (client.connect("ESP32_Client"))             // Tenta conectar ao Broker MQTT
+    if (client.connect(clientId.c_str()))             // Tenta conectar ao Broker MQTT
     {
       Serial.println("Conectado!");                 // Imprime a mensagem no monitor serial
 
@@ -132,6 +139,7 @@ void callback(char* topic, byte* message, unsigned int length)
 
 void setup() 
 {
+  mqttMutex = xSemaphoreCreateMutex();
   Serial.begin(115200);       // Inicializa a comunicação serial
   setupWiFi();                // Configura a conexão Wi-Fi
 
@@ -158,8 +166,11 @@ void setup()
 
 void loop() 
 {
+  xSemaphoreTake(mqttMutex, portMAX_DELAY);
   if (!client.connected()) connectMQTT(); // Se a conexão com o Broker MQTT foi perdida, reconecta
   client.loop();                          // Mantém a conexão com o Broker MQTT
+  xSemaphoreGive(mqttMutex);
+  delay(10);                              // Libera o mutex para a task de envio
 }
 
 void taskEnviarDHT(void *parameter) 
@@ -177,8 +188,10 @@ void taskEnviarDHT(void *parameter)
       dtostrf(temperatura, 6, 2, tempStr);        // Converte o valor de temperatura para string
       dtostrf(umidade, 6, 2, umidStr);            // Converte o valor de umidade para string
 
+      xSemaphoreTake(mqttMutex, portMAX_DELAY);
       client.publish(topic_temp, tempStr, false); // Publica o valor da temperatura no tópico correspondente
       client.publish(topic_umid, umidStr, false); // Publica o valor da umidade no tópico correspondente
+      xSemaphoreGive(mqttMutex);
 
       // Imprime os valores no monitor serial - log
       Serial.print("Temperatura enviada: ");

@@ -21,10 +21,14 @@ const char* password =  "xxxxxxxxxxxxxxxxxxxxxx";   // Senha da rede Wi-Fi subst
 const char* mqtt_server = "mqtt.eclipseprojects.io";  // Endereço do Broker MQTT - Se desejar utilizar outro, substitua este pelo endereço do seu broker
 WiFiClient espClient;                                 // Cria o objeto espClient        
 PubSubClient client(espClient);                       // Cria o objeto client com o objeto espClient 
+SemaphoreHandle_t mqttMutex;    // A PubSubClient não pode ser usada por duas tasks ao mesmo tempo
+
+// Broker público: troque pelo seu nome para não misturar seus dados com os de outras pessoas
+#define TOPICO_BASE "esp32/SEU_NOME"
 
 // Definição dos tópicos MQTT
-const char* topic_temp = "esp32/sensor/temperatura";  // Tópico para publicação da temperatura - Substitua pelo tópico desejado se necessário
-const char* topic_umid = "esp32/sensor/umidade";      // Tópico para publicação da umidade - Substitua pelo tópico desejado se necessário
+const char* topic_temp = TOPICO_BASE "/sensor/temperatura";  // Tópico para publicação da temperatura - Substitua pelo tópico desejado se necessário
+const char* topic_umid = TOPICO_BASE "/sensor/umidade";      // Tópico para publicação da umidade - Substitua pelo tópico desejado se necessário
 
 // Configuração do sensor DHT11
 #define DHTPIN 15         // Pino de dados do DHT11
@@ -50,10 +54,13 @@ void setupWiFi()
 // Função de reconexão ao Broker MQTT
 void connectMQTT() 
 {
+  // O ID precisa ser único no broker: dois clientes com o mesmo ID derrubam um ao outro
+  String clientId = "ESP32-" + String((uint32_t)(ESP.getEfuseMac() >> 16), HEX);
+
   while (!client.connected())               // Enquanto o cliente não estiver conectado ao Broker MQTT
   {
     Serial.println("Conectando ao MQTT...");  // Informa que está tentando conectar ao Broker MQTT
-    if (client.connect("ESP32_Client"))     // Tenta se conectar ao Broker MQTT
+    if (client.connect(clientId.c_str()))     // Tenta se conectar ao Broker MQTT
     {
       Serial.println("Conectado!");         // Informa que a conexão foi estabelecida
     } 
@@ -68,6 +75,7 @@ void connectMQTT()
 
 void setup() 
 {
+  mqttMutex = xSemaphoreCreateMutex();
   Serial.begin(115200);                   // Inicializa a comunicação serial
   setupWiFi();                            // Configura a conexão Wi-Fi
   client.setServer(mqtt_server, 1883);    // Configura o Broker MQTT e a porta de comunicação
@@ -87,9 +95,11 @@ void setup()
 //
 void loop() 
 {
+  xSemaphoreTake(mqttMutex, portMAX_DELAY);
   if (!client.connected()) connectMQTT();   // Se a conexão com o Broker MQTT foi perdida, reconecta
-
   client.loop();                          // Mantém a conexão com o Broker MQTT
+  xSemaphoreGive(mqttMutex);
+  delay(10);                              // Libera o mutex para a task de envio
 }
 
 // Task para leitura e publicação dos dados do DHT11
@@ -109,8 +119,10 @@ void taskEnviarDHT(void *parameter)
       dtostrf(umidade, 6, 2, umidStr);            // Converte o valor da umidade para string
 
       // Publica os valores via MQTT 
+      xSemaphoreTake(mqttMutex, portMAX_DELAY);
       client.publish(topic_temp, tempStr, false); // Publica a temperatura no tópico definido
       client.publish(topic_umid, umidStr, false); // Publica a umidade no tópico definido
+      xSemaphoreGive(mqttMutex);
 
       // Imprime os valores no monitor serial - log
       Serial.print("Temperatura enviada: ");

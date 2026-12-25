@@ -34,7 +34,7 @@ void setup() {
 
   int sleepTimeSeconds = 10;
   Serial.println("Indo para Deep Sleep por " + String(sleepTimeSeconds) + "segundos...");
-  esp_sleep_enable_timer_wakeup(sleepTimeSeconds*1000000);  // configurar o timer para acordar após 10 segundos
+  esp_sleep_enable_timer_wakeup(sleepTimeSeconds * 1000000ULL);  // configurar o timer para acordar após 10 segundos
   esp_deep_sleep_start();                                   // Inicia o deep sleep
 
 }

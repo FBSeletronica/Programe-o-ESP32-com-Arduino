@@ -41,9 +41,9 @@ float lerTemperaturaLM75B() {
         uint8_t lsb = Wire.read(); // Byte menos significativo
 
         int16_t rawTemperature = (msb << 8) | lsb; // Junta os bytes
-        rawTemperature >>= 7; // Mantém apenas os 9 bits significativos
+        rawTemperature >>= 5; // O LM75B usa 11 bits (o LM75 comum usa 9)
 
-        return rawTemperature * 0.5; // Converte para Celsius
+        return rawTemperature * 0.125; // Cada passo vale 0,125 °C
     }
 
     return NAN; // Retorna NaN se houver erro na leitura

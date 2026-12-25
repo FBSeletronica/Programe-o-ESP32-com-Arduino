@@ -30,7 +30,9 @@ void vTask1(void *pvParameters);  // Protótipo da Task1
 void trataISR_BT(){
   static int valor;                     // Variável estática para contar o número de interrupções
   valor++;                              // Incrementa a variável
-  xQueueSendFromISR(xFila,&valor,NULL); // Envia o valor para a fila a partir da ISR 
+  BaseType_t xHighPriorityTaskWoken = pdFALSE; // indica se uma task de maior prioridade foi liberada
+  xQueueSendFromISR(xFila,&valor,&xHighPriorityTaskWoken); // Envia o valor para a fila a partir da ISR 
+  portYIELD_FROM_ISR(xHighPriorityTaskWoken); // troca de contexto ao sair da ISR, se uma task de maior prioridade foi liberada
 }
 
 
@@ -39,10 +41,10 @@ void setup() {
   Serial.begin(9600);                                             // Inicializa a Serial
   pinMode(LED,OUTPUT);                                            // Configura o LED como saída
   pinMode(BT,INPUT_PULLUP);                                       // Configura o Botão como entrada
-  attachInterrupt(digitalPinToInterrupt(BT),trataISR_BT,FALLING); // Configura a interrupção para o Botão borda de descida
 
   xFila = xQueueCreate(255,sizeof(int));                          // Cria a fila com 255 elementos do tipo int
   xTaskCreate(vTask1,"Task 1",configMINIMAL_STACK_SIZE + 1024,NULL,1,&xTask1Handle); // Cria a Task1
+  attachInterrupt(digitalPinToInterrupt(BT),trataISR_BT,FALLING); // Configura a interrupção para o Botão borda de descida
 }
 
 void loop() {

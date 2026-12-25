@@ -24,9 +24,9 @@
 const int buttonPin = BOTAO_1;        // Pino do botão
 const int pulseInputPin = BOTAO_2;    // Pino de entrada de pulsos
 const int ledPin = LED_VERMELHO;      // Pino do LED
-unsigned long lastDebounceTime = 0;   // Último tempo de debounce do botão
-int ledState = 0;                     // Estado do LED
-int pulseCount = 0;                   // Contador de pulsos
+volatile unsigned long lastDebounceTime = 0;   // Último tempo de debounce do botão
+volatile int ledState = 0;                     // Estado do LED
+volatile int pulseCount = 0;                   // Contador de pulsos
 
 /*
 * Função: buttonInterrupt
@@ -49,8 +49,7 @@ void buttonInterrupt(){
 * Retorno: nenhum
 */
 void pulseInterrupt(){
-  pulseCount++;                 // Incrementa o contador de pulsos
-  Serial.println(pulseCount);   // Imprime o valor do contador de pulsos
+  pulseCount = pulseCount + 1;                 // Incrementa o contador de pulsos
 }
 
 void setup() {
@@ -65,6 +64,14 @@ void setup() {
 }
 
 void loop() {
+  // Imprime fora da interrupção: a ISR deve ser curta e não deve usar a Serial
+  static int lastPulseCount = 0;
+  int count = pulseCount;
+  if (count != lastPulseCount) {
+    lastPulseCount = count;
+    Serial.println(count);
+  }
+
   digitalWrite(21, HIGH);     // Pisca o LED para demonstrar que a interrupção não trava o programa
   delay(500);                 
   digitalWrite(21, LOW);
