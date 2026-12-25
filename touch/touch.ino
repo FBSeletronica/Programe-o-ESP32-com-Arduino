@@ -6,7 +6,7 @@
  * Data: 09/10/2023
 */
 
-int threshold = 40;           // Limiar de sensibilidade do toque
+int threshold = 0;            // 0 = limiar automático (pacote esp32 3.3 ou mais novo). No ESP32 o valor cai com o toque; no ESP32-S2/S3, sobe
 bool touch1detected = false;  // Flag de toque 1
 bool touch2detected = false;  // Flag de toque 2
 

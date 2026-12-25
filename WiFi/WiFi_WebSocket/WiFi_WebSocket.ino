@@ -193,6 +193,7 @@ void loop() {
   //notifica os clientes a cada 100ms com o estado atual do LED, botão e LDR
   if (millis() - lastUpdate > 100) {
     lastUpdate = millis();
+    ws.cleanupClients(); // remove conexões antigas (páginas fechadas)
     notifyClients(); // envia estado atualizado do LED, botão e LDR
   }
 
