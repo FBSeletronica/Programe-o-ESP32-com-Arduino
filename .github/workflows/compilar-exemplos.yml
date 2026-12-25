@@ -42,7 +42,8 @@ jobs:
           arduino-cli lib update-index
           arduino-cli lib install "DHT sensor library" "Adafruit Unified Sensor" PubSubClient Arduino_JSON \
             "ESP Async WebServer" "Async TCP" OneWire DallasTemperature "Adafruit BMP085 Library" \
-            "Adafruit MPU6050" "Adafruit SSD1306" "Adafruit GFX Library"
+            "Adafruit MPU6050" "Adafruit SSD1306" "Adafruit GFX Library" \
+            "Adafruit ST7735 and ST7789 Library"
 
       - name: Compilar
         run: |

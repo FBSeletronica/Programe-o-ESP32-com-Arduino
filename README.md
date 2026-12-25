@@ -92,6 +92,8 @@ O exemplo `adc` lê o GPIO 1, onde fica o LDR da LAB01. No ESP32, troque `ADC_PI
 | [bmp180](Sensores/bmp180) | Lê temperatura, pressão e altitude |
 | [mpu6050](Sensores/mpu6050) | Lê acelerômetro e giroscópio |
 | [oled](displays/oled) | Usa um display OLED SSD1306 de 128x64 |
+| [tft](displays/tft) | Textos, formas e cores no display TFT ST7789 |
+| [tft_painel](displays/tft_painel) | Painel com DHT11 e LDR no display TFT ST7789 |
 
 ### FreeRTOS
 
@@ -186,6 +188,7 @@ Instale pelo Gerenciador de Bibliotecas apenas as do exemplo que você for usar.
 | Adafruit BMP085 Library | bmp180 |
 | Adafruit MPU6050 e Adafruit Unified Sensor | mpu6050 |
 | Adafruit SSD1306 e Adafruit GFX | oled |
+| Adafruit ST7735 and ST7789 Library e Adafruit GFX | tft, tft_painel |
 
 ## Quer aprender passo a passo?
 
