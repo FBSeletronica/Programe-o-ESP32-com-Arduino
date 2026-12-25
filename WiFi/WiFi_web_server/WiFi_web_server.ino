@@ -119,7 +119,12 @@ void loop()
     return;
   }
 
-  while(!client.available()){                   //Aguarda a disponibilidade do cliente     
+  unsigned long inicio = millis();
+  while(!client.available()){                   //Aguarda os dados do cliente
+    if(!client.connected() || millis() - inicio > 1000){  //O navegador pode abrir conexões sem enviar nada
+      client.stop();
+      return;
+    }
     delay(1);
   }
 
@@ -159,4 +164,5 @@ void loop()
   client.println("<p>LED <a href=\"LEDoff\"><button>DESLIGAR</button></a></p>");  //Imprime no cliente "LED DESLIGADO"
 
   client.println("</html>");                                                      //Fim da página HTML
+  client.stop();                                                                  //Encerra a conexão
 }

@@ -1,0 +1,62 @@
+name: Compilar exemplos
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compilar:
+    name: ${{ matrix.nome }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Exemplos que não servem para o chip ficam fora da lista (expressão regular)
+          - nome: Franzininho WiFi (ESP32-S2)
+            fqbn: esp32:esp32:franzininho_wifi_esp32s2
+            ignorar: '^\./(bluetooth/|FreeRTOS/task_6/)'
+          - nome: ESP32
+            fqbn: esp32:esp32:esp32
+            ignorar: '^\./(USB/|Low-power/deep_sleep_ext1/)'
+    env:
+      VERSAO_ESP32: 3.3.13
+      ARDUINO_BOARD_MANAGER_ADDITIONAL_URLS: https://espressif.github.io/arduino-esp32/package_esp32_index.json
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: arduino/setup-arduino-cli@v2
+
+      - name: Instalar o pacote esp32
+        run: |
+          arduino-cli core update-index
+          arduino-cli core install esp32:esp32@$VERSAO_ESP32
+
+      - name: Instalar as bibliotecas
+        run: |
+          arduino-cli lib update-index
+          arduino-cli lib install "DHT sensor library" "Adafruit Unified Sensor" PubSubClient Arduino_JSON \
+            "ESP Async WebServer" "Async TCP" OneWire DallasTemperature "Adafruit BMP085 Library" \
+            "Adafruit MPU6050" "Adafruit SSD1306" "Adafruit GFX Library"
+
+      - name: Compilar
+        run: |
+          falhas=()
+          while read -r sketch; do
+            pasta=$(dirname "$sketch")
+            if arduino-cli compile --fqbn "${{ matrix.fqbn }}" "$pasta" > saida.txt 2>&1; then
+              echo "OK     $pasta"
+            else
+              echo "FALHOU $pasta"
+              echo "::group::Erro em $pasta"; tail -40 saida.txt; echo "::endgroup::"
+              falhas+=("$pasta")
+            fi
+          done < <(find . -name '*.ino' | grep -vE '${{ matrix.ignorar }}' | sort)
+          echo "Falhas: ${#falhas[@]}"
+          printf '  %s\n' "${falhas[@]}"
+          [ ${#falhas[@]} -eq 0 ]

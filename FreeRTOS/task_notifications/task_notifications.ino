@@ -24,8 +24,9 @@ const int BUTTON1 = BOTAO_6;    // Pino do Botão 1
 TaskHandle_t xTaskTrataBTHandle;  // Handle da Task que trata o Botão
 
 void callback_isr_BT() {
-  BaseType_t xHigherPriorityTaskWoken = pdTRUE; // Variável para indicar se a Task deve ser notificada
+  BaseType_t xHigherPriorityTaskWoken = pdFALSE; // Variável para indicar se a Task deve ser notificada
   vTaskNotifyGiveFromISR(xTaskTrataBTHandle,&xHigherPriorityTaskWoken); // Notifica a Task que trata o Botão
+  portYIELD_FROM_ISR(xHigherPriorityTaskWoken); // troca de contexto ao sair da ISR, se uma task de maior prioridade foi liberada
 }
 
 void setup() {
@@ -33,7 +34,6 @@ void setup() {
   pinMode(LED1, OUTPUT);          // Define o pino do LED como saída
   pinMode(LED2, OUTPUT);          // Define o pino do LED como saída
   pinMode(BUTTON1, INPUT_PULLUP); // Define o pino do Botão como entrada
-  attachInterrupt(BUTTON1, callback_isr_BT, FALLING); // Interrupção no Botão 1
 
   xTaskCreate(
     taskTrataBT,   // Função que implementa a Task
@@ -42,6 +42,7 @@ void setup() {
     NULL,          // Parâmetro de entrada da Task
     5,             // Prioridade da Task
     &xTaskTrataBTHandle); // Handle da Task
+  attachInterrupt(BUTTON1, callback_isr_BT, FALLING); // Interrupção no Botão 1
 }
 
 void loop() {

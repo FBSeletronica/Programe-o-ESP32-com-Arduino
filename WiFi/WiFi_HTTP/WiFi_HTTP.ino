@@ -118,6 +118,7 @@ void loop() {
   // Envia requisição a cada x segundos (definido em updateTime)
   if ((millis() - lastTime) > updateTime) 
   {
+    lastTime = millis();  // atualiza aqui para respeitar o intervalo mesmo se a leitura falhar
     //envia apenas se estiver conectado
     if(WiFi.status()== WL_CONNECTED)
     {
@@ -125,7 +126,7 @@ void loop() {
       HTTPClient http;
       
       //URL para obter os dados do clima
-      String serverPath = "http://api.openweathermap.org/data/2.5/weather?q=" + city + "," + countryCode + "&APPID=" + openWeatherMapApiKey;
+      String serverPath = "http://api.openweathermap.org/data/2.5/weather?q=" + city + "," + countryCode + "&units=metric&APPID=" + openWeatherMapApiKey;
       
       // Your Domain name with URL path or IP address with path
       http.begin(client, serverPath.c_str());
@@ -178,6 +179,5 @@ void loop() {
       Serial.println(myObject["wind"]["speed"]);
     }
     //atualiza o tempo
-    lastTime = millis();
   }
 }

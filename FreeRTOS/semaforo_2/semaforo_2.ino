@@ -31,8 +31,9 @@ void vTaskTrataBT(void * pvParameters); // protótipo da task que trata o botão
 
 void ISR_CallBack(){
 
-  BaseType_t xHighPriorityTaskWoken = pdTRUE;                 // variável para verificar se a task de maior prioridade deve ser executada
+  BaseType_t xHighPriorityTaskWoken = pdFALSE;                 // variável para verificar se a task de maior prioridade deve ser executada
   xSemaphoreGiveFromISR(semaforo,&xHighPriorityTaskWoken);    // libera o semaforo e verifica se a task de maior prioridade deve ser executada
+  portYIELD_FROM_ISR(xHighPriorityTaskWoken); // troca de contexto ao sair da ISR, se uma task de maior prioridade foi liberada
 
 }
 
@@ -40,10 +41,10 @@ void setup() {
   Serial.begin(9600);                                             // inicia a comunicação serial
   pinMode(LED,OUTPUT);                                            // configura o pino do LED como saída  
   pinMode(BT,INPUT_PULLUP);                                       // configura o pino do botão como entrada com pullup
-  attachInterrupt(digitalPinToInterrupt(BT),ISR_CallBack,FALLING); // configura a interrupção para o botão
 
   semaforo = xSemaphoreCreateBinary();                                                              // cria o semaforo binário
   xTaskCreate(vTaskTrataBT, "Task BT",configMINIMAL_STACK_SIZE + 1024,NULL,3,&taskTrataBTHandle);   // cria a task que trata o botão
+  attachInterrupt(digitalPinToInterrupt(BT),ISR_CallBack,FALLING); // configura a interrupção para o botão
 
   
 }

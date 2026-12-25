@@ -47,7 +47,7 @@ Com outra placa ESP32, basta trocar os números. Alguns recursos dependem do chi
 | DAC | ESP32 e ESP32-S2 |
 | Tarefas em núcleos diferentes (`task_6`) | ESP32 e ESP32-S3 |
 
-O exemplo `adc` lê o GPIO 32, que é entrada analógica no ESP32. No ESP32-S2, use um GPIO de 1 a 10.
+O exemplo `adc` lê o GPIO 1, onde fica o LDR da LAB01. No ESP32, troque `ADC_PIN` por uma entrada analógica, como o GPIO 32. O `dac` usa o GPIO 17 do ESP32-S2. No ESP32, use o GPIO 25.
 
 ## Exemplos
 
