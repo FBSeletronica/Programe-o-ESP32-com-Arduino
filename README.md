@@ -68,10 +68,13 @@ O exemplo `adc` lê o GPIO 1, onde fica o LDR da LAB01. No ESP32, troque `ADC_PI
 | [dac](dac) | Gera uma senoide |
 | [touch](touch) | Detecta toque |
 
-### Comunicação I2C, SPI e I2S
+### Comunicação UART, I2C, SPI e I2S
 
 | Exemplo | O que faz |
 | --- | --- |
+| [uart_comandos](UART/uart_comandos) | Controla o LED RGB por comandos no Monitor Serial |
+| [uart_loopback](UART/uart_loopback) | Testa a UART1 com um fio entre TX e RX |
+| [uart_duas_placas](UART/uart_duas_placas) | Comunicação entre duas placas pela UART1 |
 | [i2c_scanner](I2C/i2c_scanner) | Procura dispositivos no barramento I2C |
 | [LM75B](I2C/LM75B) | Lê o sensor de temperatura LM75B |
 | [I2C master](I2C/master) e [slave](I2C/slave) | Comunicação I2C entre dois ESP32 |
