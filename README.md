@@ -172,6 +172,12 @@ Para projetos maiores com ESP-NOW, veja a biblioteca [ESPNowProtocol](https://gi
 | [deep_sleep_ext0](Low-power/deep_sleep_ext0) e [ext1](Low-power/deep_sleep_ext1) | Deep sleep, acorda por um ou mais GPIOs |
 | [deep_sleep_touch](Low-power/deep_sleep_touch) | Deep sleep, acorda por toque |
 
+### Projeto final: Estação IoT
+
+| Exemplo | O que faz |
+| --- | --- |
+| [estacao_1_tarefas](projeto-final/estacao_1_tarefas) | Lê o DHT11 e o LDR em uma tarefa e mostra no OLED em outra |
+
 ## Bibliotecas
 
 Instale pelo Gerenciador de Bibliotecas apenas as do exemplo que você for usar. As outras já vêm com o pacote do ESP32.
