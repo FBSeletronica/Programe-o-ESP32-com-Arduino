@@ -16,7 +16,7 @@
 #include <DHT.h>
 #include <Preferences.h>
 #include "FS.h"
-#include "SPIFFS.h"
+#include "LittleFS.h"
 #include "credentials.h"
 
 // ==== VERSÃO DO FIRMWARE ====
@@ -88,14 +88,14 @@ void lerDHT11(){
   }
 }
 
-// Função para inicializar o SPIFFS
-void initSPIFFS(){
-  if(!SPIFFS.begin(true)){
-    Serial.println("Erro ao montar SPIFFS");
+// Função para inicializar o LittleFS
+void initLittleFS(){
+  if(!LittleFS.begin(true)){
+    Serial.println("Erro ao montar LittleFS");
   }
   else
   {
-    Serial.println("SPIFFS montado com sucesso");
+    Serial.println("LittleFS montado com sucesso");
   }
 }
 
@@ -151,7 +151,7 @@ void setupWebServer(){
     html += "<p>Versão armazenada na NVS: " + readFirmwareVersion() + "</p>";
         
     html += "<p><a href='/update'>Atualizar firmware</a></p>";
-    html += "<p><a href='/mensagem'>Ver mensagem da SPIFFS</a></p>";
+    html += "<p><a href='/mensagem'>Ver mensagem do LittleFS</a></p>";
     html += "</body></html>";
   
     server.sendHeader("Content-Type", "text/html; charset=utf-8");
@@ -163,7 +163,7 @@ void setupWebServer(){
 
   //Página mensagem
   server.on("/mensagem", HTTP_GET, []() {
-    File file = SPIFFS.open("/mensagem.txt", "r");
+    File file = LittleFS.open("/mensagem.txt", "r");
     if (!file || file.isDirectory()) {
       server.send(404, "text/plain", "Arquivo /mensagem.txt não encontrado");
       return;
@@ -176,7 +176,7 @@ void setupWebServer(){
 
   //Página favicon
   server.on("/favicon.ico", HTTP_GET, []() {
-    File iconFile = SPIFFS.open("/favicon.ico", "r");
+    File iconFile = LittleFS.open("/favicon.ico", "r");
     if (!iconFile || iconFile.isDirectory()) {
       server.send(404, "text/plain", "Favicon não encontrado");
       return;
@@ -199,7 +199,7 @@ void setup() {
   digitalWrite(LED_PIN,LOW);
 
   dht.begin();  
-  initSPIFFS();
+  initLittleFS();
   connectToWiFi();
   setupMDNS();
   setupWebServer();
